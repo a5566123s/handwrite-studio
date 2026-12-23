@@ -1,0 +1,9 @@
+{
+  "name": "handwrite-studio",
+  "version": "0.1.0-beta",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "dependencies": {
+    "@kurgm/kage-engine": "0.7.0"
+  }
+}

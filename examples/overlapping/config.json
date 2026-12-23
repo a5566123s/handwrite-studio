@@ -1,0 +1,14 @@
+{
+  "roles": {
+    "Han": "cn",
+    "Nihon": "jp",
+    "Sign": "static"
+  },
+  "glyphSources": {
+    "default": "mincho"
+  },
+  "settings": {
+    "compact": "paired",
+    "writingDurationMs": 500
+  }
+}

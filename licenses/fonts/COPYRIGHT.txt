@@ -1,0 +1,6 @@
+Source Han Serif CN Bold © 2017–2024 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+Source Han Serif JP Bold Copyright © 2017 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name 'Source'.
+Noto Sans CJK SC and JP Regular © 2014-2021 Adobe (http://www.adobe.com/).
+Klee One Regular Copyright 2020 The Klee Project Authors (https://github.com/fontworks-fonts/Klee).
+LXGW WenKai GB Lite copyright and additional permissions in LXGW-WenKai-OFL.txt.
+Original binary fonts with embedded copyright and license metadata. See the adjacent OFL files.

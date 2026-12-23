@@ -1,0 +1,16 @@
+.local/
+.venv/
+.studio/
+node_modules/
+assets/fonts/
+assets/library/
+assets/animcjk/
+assets/cache/
+output/
+__pycache__/
+*.py[cod]
+*.log
+*.zip
+*.tgz
+*.mp4
+*.whl

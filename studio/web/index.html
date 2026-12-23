@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>逐笔手写字幕 · Handwrite Studio</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="逐笔手写字幕 · Handwrite Studio 首页"><span class="mark">筆</span>逐笔手写字幕</a>
+    <nav aria-label="工作区">
+      <button class="tab" data-tab="project" aria-pressed="false">工程</button>
+      <button class="tab active" data-tab="style" aria-pressed="true">样式与预览</button>
+      <button class="tab" data-tab="glyph" aria-pressed="false">KAGE 字库</button>
+    </nav>
+    <div class="appearance">
+      <label for="theme">主题</label>
+      <select id="theme"><option value="light">明亮</option><option value="dark">暗色</option></select>
+    </div>
+  </header>
+  <main>
+    <section id="project-page" hidden>
+      <div class="page-title">
+        <div><h1>工程</h1><p id="project-name">导入 ASS 或打开已保存的工程</p></div>
+        <label class="field">已保存工程 <select id="project-select"></select></label>
+      </div>
+      <div class="project-layout">
+        <section class="panel steps">
+          <h2>导入 ASS</h2>
+          <form id="import-form" class="project-form">
+            <label class="field">从电脑上传 <input id="import-file" type="file" accept=".ass"></label>
+            <label class="field">或填写本机 ASS 路径 <input id="import-path" type="text" spellcheck="false"></label>
+            <label class="field">上传文件的原目录（可选） <input id="import-directory" type="text" spellcheck="false"></label>
+            <div class="field video-picker">
+              <label for="import-video">视频路径（可选）</label>
+              <div class="video-path">
+                <input id="import-video" type="text" spellcheck="false">
+                <button type="button" data-video-picker="import-video">选择文件</button>
+              </div>
+              <p class="status error" role="status" hidden></p>
+            </div>
+            <p class="help">视频路径留空时读取字幕关联的视频。上传字幕时可填字幕原目录，用于解析相对路径。</p>
+            <button type="submit" class="accent">创建工程</button>
+            <p id="import-status" class="status" role="status"></p>
+          </form>
+        </section>
+        <section id="project-options" class="panel steps" hidden>
+          <h2>样式角色</h2>
+          <p class="help">把需要书写的歌词样式设为中文或日文，英文 A–Z、a–z 在两种角色下都会逐笔写出。标题、注释等可设为静态文本。修改后点「保存工程」。</p>
+          <p id="project-counts" class="status"></p>
+          <form id="project-form" class="project-form">
+            <label class="field">默认动画字形来源 <select id="glyph-source-default"></select>
+              <small class="help">各样式也可单独选择。Noto 黑体使用本地笔顺，首次拟合可能需要几分钟，建议检查交叉笔画。</small>
+            </label>
+            <div id="role-fields"></div>
+            <div class="field video-picker">
+              <label for="project-video">源视频路径</label>
+              <div class="video-path">
+                <input id="project-video" type="text" spellcheck="false">
+                <button type="button" data-video-picker="project-video">选择文件</button>
+              </div>
+              <p class="status error" role="status" hidden></p>
+            </div>
+            <label title="为已设为中文或日文的注释行生成书写效果"><input id="project-comments" type="checkbox"> 为已映射的注释行生成动画</label>
+            <button type="submit">保存工程</button>
+            <p id="project-status" class="status" role="status"></p>
+          </form>
+          <ul id="project-warnings" class="project-results"></ul>
+        </section>
+        <section id="prepare-panel" class="panel steps" hidden>
+          <h2>准备字形</h2>
+          <p class="help">待处理数量为零后即可完整导出。缺少字形数据时可抓取，标为需要手修的字可打开编辑。</p>
+          <p id="prepare-counts" class="status" role="status"></p>
+          <ul id="prepare-list" class="project-results"></ul>
+          <div class="actions wrap">
+            <button id="prepare-fetch">抓取并自动归并</button>
+            <button id="prepare-generate" class="accent">生成几何</button>
+          </div>
+          <p id="prepare-status" class="status" role="status"></p>
+          <div id="prepare-exports" class="actions wrap"></div>
+        </section>
+      </div>
+    </section>
+    <section id="style-page">
+      <div class="page-title">
+        <div><h1>样式与预览</h1><p id="source-name">正在读取源 ASS…</p></div>
+        <div class="export-controls">
+          <div class="actions wrap">
+            <select id="mode" aria-label="导出模式" aria-describedby="mode-help"><option value="source">继承源样式</option></select>
+            <select id="compact" aria-label="ASS 压缩方式" title="流畅模式在轻量版上限制每笔的混合范围，文件稍大。两者均可能改变边缘像素。金带核验模式逐条比对蒙版。">
+              <option value="off">不压缩</option>
+              <option value="exact">压缩金带（核验蒙版）</option>
+              <option value="light">轻量压缩（微损）</option>
+              <option value="fast">流畅优先（微损）</option>
+              <option value="paired" hidden>并写压缩（微损）</option>
+            </select>
+            <button id="export" title="按当前配置生成带书写效果的字幕文件">导出 ASS</button>
+            <button id="burn" class="accent" aria-controls="burn-panel" aria-expanded="false">压制整片</button>
+          </div>
+          <p class="help" id="mode-help">沿用原字幕排版，并应用右侧的样式调整。</p>
+        </div>
+      </div>
+      <div class="style-layout">
+        <section class="panel timeline">
+          <div class="panel-head"><h2>字幕事件</h2><span id="event-count" class="muted"></span></div>
+          <label class="sr-only" for="event-filter">筛选字幕事件</label>
+          <select id="event-filter"><option value="">所有事件</option></select>
+          <p class="help panel-help">选择一条字幕来定位时间，并切到对应样式。</p>
+          <div id="events" class="list event-list"></div>
+        </section>
+        <div class="preview-column">
+          <section class="panel">
+            <div class="panel-head"><h2>预览</h2><span class="muted">FFmpeg · libass</span></div>
+            <div class="screen">
+              <video id="video" preload="metadata" playsinline muted hidden></video>
+              <img id="still" alt="当前书写效果的单帧预览" hidden>
+              <div id="screen-empty">正在准备源视频预览…</div>
+            </div>
+            <div class="scrub preview-transport">
+              <button id="preview-play" type="button" disabled>播放</button>
+              <input id="scrub" type="range" min="0" max="1" step="any" value="0" aria-label="预览播放进度" aria-describedby="preview-help" disabled>
+              <output id="time" for="scrub">0.00 秒</output>
+              <button id="preview-fullscreen" type="button" hidden>全屏</button>
+            </div>
+            <div class="preview-controls">
+              <div class="actions wrap preview-range">
+                <div class="field">
+                  <label for="start">开始（秒）</label>
+                  <div class="actions"><input id="start" type="number" min="0" step="0.01" aria-describedby="preview-help">
+                    <button id="set-start" type="button" aria-describedby="preview-help" disabled>设为开始</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="end">结束（秒）</label>
+                  <div class="actions"><input id="end" type="number" min="0" step="0.01" aria-describedby="preview-help">
+                    <button id="set-end" type="button" aria-describedby="preview-help" disabled>设为结束</button>
+                  </div>
+                </div>
+                <label class="field">预览分辨率 <select id="size" aria-describedby="preview-help"><option value="540">960 × 540</option><option value="720">1280 × 720</option></select></label>
+                <button id="render" class="accent">渲染预览片段</button>
+                <button id="frame" type="button">查看单帧</button>
+              </div>
+              <p class="help" id="preview-help">进度条覆盖全片。拖动后设为开始或结束，也可手输秒数。按住 Shift 点击另一句可扩展选段。</p>
+              <p class="status" id="preview-status" role="status"></p>
+              <p class="status" id="preview-glyphs" role="status"></p>
+            </div>
+          </section>
+          <div class="panel steps" id="export-panel" hidden>
+            <p id="export-status" class="status" role="status"></p>
+            <div id="exports" class="actions wrap"></div>
+          </div>
+          <section class="panel" id="burn-panel" hidden>
+            <div class="panel-head"><h2>压制整片</h2><span class="muted">H.264 · MP4</span></div>
+            <div class="steps">
+              <p class="help">把当前书写效果烧录到视频，保存 MP4 和本次使用的字幕文件。</p>
+              <form id="burn-form">
+                <fieldset id="burn-options">
+                  <div class="field video-picker">
+                    <label for="burn-video">源视频路径</label>
+                    <div class="video-path">
+                      <input id="burn-video" type="text" spellcheck="false" autocomplete="off" aria-describedby="burn-video-help">
+                      <button type="button" data-video-picker="burn-video">选择文件</button>
+                    </div>
+                    <p class="status error" role="status" hidden></p>
+                  </div>
+                  <p id="burn-video-help" class="help">留空使用工程源视频。也可填写要压制的本机视频路径。</p>
+                  <div class="actions wrap burn-controls">
+                    <label class="field">画质（CRF） <input id="burn-crf" type="number" min="0" max="51" step="1" required aria-describedby="burn-quality-help"></label>
+                    <label class="field">编码速度 <select id="burn-preset" aria-describedby="burn-quality-help"></select></label>
+                    <button class="accent" id="burn-start" type="submit">开始压制</button>
+                  </div>
+                  <p class="help" id="burn-quality-help">画质数值越低，通常画面越清晰、文件越大。较慢的编码速度通常能用更小的文件保留相近画质。</p>
+                </fieldset>
+              </form>
+              <div id="burn-task" hidden>
+                <div class="actions burn-progress-row">
+                  <progress id="burn-meter" max="1" aria-label="压制进度"></progress>
+                  <button id="burn-cancel" type="button" hidden>取消</button>
+                </div>
+                <p id="burn-status" class="status" role="status"></p>
+                <details id="burn-log-box"><summary>FFmpeg 日志</summary><pre id="burn-log"></pre></details>
+                <div id="burn-links" class="actions wrap"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+        <aside class="inspector">
+          <section class="panel">
+            <div class="panel-head"><h2>ASS 样式</h2><button id="reset-style" class="quiet" title="清除当前轨道的样式修改">恢复当前样式</button></div>
+            <p class="help panel-help" id="style-help">选择轨道来调整字幕的外观和位置。颜色框支持十六进制 ASS 色值，前两位表示透明度。</p>
+            <div class="style-switch" id="style-switch" aria-label="编辑轨道"></div>
+            <label class="field source-field" id="style-source-field" hidden>动画字形来源
+              <select id="style-source" aria-describedby="style-source-help"></select>
+              <small class="help" id="style-source-help">选择逐笔书写的字形。这个选择也会影响静态文字配用的字体。</small>
+            </label>
+            <p class="status source-field" id="style-static-font" hidden></p>
+            <div class="fields" id="style-fields"></div>
+            <details class="fixed" id="fixed-style"><summary>从源字幕继承的属性</summary>
+              <p class="help">这些属性保留源样式值，动画字的笔画外形由所选字形来源决定。</p>
+              <dl id="fixed-fields"></dl>
+            </details>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2>效果配置</h2><button id="reset-config" class="quiet" title="把各组效果参数恢复为默认值">恢复默认参数</button></div>
+            <div id="gold-toggle" hidden>
+              <label><input id="gold-enabled" type="checkbox" checked aria-describedby="gold-help"> 金色笔锋</label>
+              <p class="help" id="gold-help">关闭后，笔画直接以字幕字色写出，保留描边和书写时长。</p>
+            </div>
+            <div id="outline-gradient" hidden>
+              <label><input id="outline-gradient-enabled" type="checkbox" aria-describedby="outline-gradient-help"> 逐字描边渐变</label>
+              <p class="help" id="outline-gradient-help">白字，描边按语言从行首到行尾逐字变色，模糊值为 3。</p>
+            </div>
+            <div id="writing-duration" hidden>
+              <label><input id="writing-duration-enabled" type="checkbox"> 固定每字时长</label>
+              <label for="writing-duration-ms">书写时长（ms）</label>
+              <input id="writing-duration-ms" type="number" min="1" step="1" value="500" required disabled
+                     aria-describedby="writing-duration-help">
+              <p class="help" id="writing-duration-help">关闭时沿用原字窗，英文默认写 320 ms，标点写 160 ms，句尾为标点预留时间，最晚在行尾收笔。开启后仍按原时间起笔，可同时书写多个字，最晚在行尾写完。</p>
+            </div>
+            <div id="config-fields"></div>
+          </section>
+        </aside>
+      </div>
+    </section>
+    <section id="glyph-page" hidden>
+      <div class="page-title">
+        <div><h1>KAGE 字库</h1><p id="glyph-subtitle">查看简体中文、日文汉字和假名的书写笔顺</p></div>
+        <div class="actions"><button id="reset-glyph">重置草稿</button><button id="save" class="accent" disabled>保存并重建</button></div>
+      </div>
+      <div class="glyph-layout">
+        <section class="panel">
+          <div class="panel-head"><h2>字形</h2><span class="muted" id="glyph-count"></span></div>
+          <div class="filters">
+            <input id="search" type="search" aria-label="搜索字符或 GlyphWiki ID" placeholder="搜索字符或 GlyphWiki ID">
+            <div class="actions">
+              <select id="library-source" aria-label="KAGE 书体" hidden><option value="">全部书体</option><option value="mincho">KAGE 明朝</option><option value="gothic">KAGE 黑体</option></select>
+              <select id="variant" aria-label="字库变体" title="按字形的适用文字筛选"><option value="">全部变体</option><option value="-g">中文汉字</option><option value="default">日文汉字</option><option value="kana">日文假名</option></select>
+              <select id="filter-status" aria-label="字形状态" title="按字形准备或手修状态筛选"><option value="">全部状态</option><option value="provisional">临时方案</option><option value="manual">已手修</option><option value="auto">自动通过</option><option value="agent">库中已有</option><option value="repair">需要手修</option></select>
+            </div>
+          </div>
+          <div class="list glyph-list" id="glyphs"></div>
+          <details class="fixed"><summary id="missing-title">缺失单元</summary><p id="missing"></p></details>
+        </section>
+        <div class="preview-column">
+          <section class="panel">
+            <div class="panel-head"><h2 id="glyph-title">字形工作台</h2><span id="glyph-status" class="tag"></span></div>
+            <div class="layers">
+              <label title="显示字形写完后的完整墨迹"><input type="checkbox" id="show-outline" checked> 完整字形</label>
+              <label title="用颜色区分可选的 KAGE 笔画单元"><input type="checkbox" id="show-units" checked> KAGE 单元</label>
+              <label title="显示各单元原有的书写路线"><input type="checkbox" id="show-native" checked> 原生骨架</label>
+              <label title="在右侧显示 AnimCJK 的参考笔顺"><input type="checkbox" id="show-reference" checked> 参考笔顺</label>
+              <label title="显示按当前归并结果连接后的书写路线"><input type="checkbox" id="show-parts" checked> 当前笔画分段</label>
+            </div>
+            <div class="boards">
+              <figure><canvas id="board" width="430" height="430" aria-label="KAGE 单元与当前归并"></canvas><figcaption>KAGE / 当前归并</figcaption></figure>
+              <figure><canvas id="reference" width="430" height="430" aria-label="AnimCJK 参考笔顺"></canvas><figcaption>AnimCJK / 参考笔顺</figcaption></figure>
+            </div>
+            <div id="selection" class="selection">在图中或笔画列表里依次选取单元。</div>
+            <div class="operations actions wrap">
+              <button id="group" title="按选择顺序把这些单元组成一笔">选中单元成笔</button><button id="reverse" title="反转选中单元的书写方向">反向</button>
+              <button id="up-unit" aria-label="单元前移" title="把当前单元往笔画开头移动">单元 ↑</button><button id="down-unit" aria-label="单元后移" title="把当前单元往笔画末尾移动">单元 ↓</button>
+              <button id="lift" title="在选中的两个相邻单元之间断开书写路线">抬笔</button><button id="route" title="通过两单元之间的墨迹区域重新连接">改道</button><button id="connect" title="尝试用一条直线连接选中的相邻单元">直连</button><button id="clear" title="取消当前选中的单元">清空选择</button>
+            </div>
+          </section>
+          <section class="panel" id="save-panel" hidden>
+            <div class="steps"><p id="save-status" class="status" role="status"></p><div id="saved-exports" class="actions wrap"></div></div>
+          </section>
+        </div>
+        <aside class="inspector">
+          <section class="panel">
+            <div class="panel-head"><h2>归并笔画</h2><span id="stroke-count" class="muted"></span></div>
+            <div id="strokes" class="list stroke-list"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2>闸门校验</h2><span id="verdict" class="tag" role="status">等待字形</span></div>
+            <ul id="checks"></ul><ul id="gate-errors"></ul>
+          </section>
+        </aside>
+      </div>
+    </section>
+    <p id="fatal" class="error" role="alert" hidden></p>
+  </main>
+</body>
+</html>

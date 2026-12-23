@@ -1,0 +1,11 @@
+{
+  "roles": {
+    "Han": "cn",
+    "Nihon": "jp",
+    "Sign": "static"
+  },
+  "glyphSources": {
+    "default": "animcjk"
+  },
+  "settings": {}
+}
