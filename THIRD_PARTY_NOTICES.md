@@ -37,7 +37,7 @@ Handwrite Studio 自研程序使用 [GPL-3.0-only](LICENSE)。该声明仅覆盖
 
 [数据及条目许可日文原文](https://glyphwiki.org/wiki/GlyphWiki:データ・記事のライセンス) · [Mozilla 保存的日英许可文本](https://raw.githubusercontent.com/mozilla/gecko-dev/master/layout/reftests/fonts/glyphwiki-license.txt)
 
-依据存档，GlyphWiki 字形数据允许使用、复制和修改。日文原文优先，条目内引用的其他作品须单独核对。候选版制作时官方许可页返回 HTTP 403，公开发布前应再次核对现行条款。不要把数据标为公共领域或将其改授 GPL。
+根据 GlyphWiki《著作权与许可协议》（中文页面修订于 2020 年 9 月 13 日）及上述日文许可文本，字形数据可自由使用、复制、修改和再分发，包括商业用途，无特定署名要求。文章中引用的第三方内容须另行核对授权。日文原文优先。GlyphWiki 数据保留原许可，不作为公共领域或 GPL 数据分发。
 
 library.zip 包括以原始组件 ID 标识的 GlyphWiki 数据、KAGE 轮廓、分组路线和手修操作。组件可按 ID 在 GlyphWiki 查询。来源标记区分自动、人工和辅助修正。测试目录保留「春」「桜」的最小 API 响应样本，用于离线回归。参考笔序来自 AnimCJK。项目自有的编排和修正部分按 GPL-3.0-only 提供。
 
