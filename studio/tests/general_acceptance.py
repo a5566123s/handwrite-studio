@@ -173,9 +173,12 @@ def exercise(output, work, *, online):
             assert result.lines[result.events[2].line_index] == original.lines[original.events[2].line_index]
             assert [e.kind for e in result.events[:4]] == ["comment", "comment", "dialogue", "comment"]
             text = [e.values["text"] for e in result.events if e.values["effect"].startswith("hw-text:")]
-            assert any("\u3001" in t for t in text) and any("A1" in t for t in text) and any("B2?" in t for t in text)
+            assert any("\u3001" in t for t in text) and any(t.endswith("1") for t in text) and any(t.endswith("2") for t in text)
             windows = [[g["char"], g["window"]] for g in timeline["rows"][0]["chars"]]
-            assert windows == [["中", [20, 40]], ["あ", [60, 100]], ["天", [130, 160]]], windows
+            assert windows == [["中", [20, 40]], ["あ", [60, 100]], ["A", [100, 115]],
+                               ["天", [130, 160]], ["!", [160, 190]]], windows
+            assert [(g["char"], g["window"]) for g in timeline["rows"][1]["chars"][-2:]] == [
+                ("B", [377, 398]), ("?", [419, 440])]
             assert [r["equal"] for r in timeline["rows"]] == [False, True]
             durations["export"] = round(perf_counter() - started, 3)
 

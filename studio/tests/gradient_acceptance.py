@@ -68,7 +68,7 @@ def main():
         short = generate(dict(writingDurationMs=1, outlineGradient=True))
         assert len(events(short)) == 4 and all(r"\blur3" in e["text"] for e in events(short))
         mixed = work / "mixed.ass"
-        line = line.replace("此", "此AB").replace("0:00:07.49", "0:00:06.49")
+        line = line.replace("此", "此12").replace("0:00:07.49", "0:00:06.49")
         mixed.write_text(header + line +
                          "\nDialogue: 0,0:00:00.00,0:00:02.00,Sign,,0,0,0,,Label\n", "utf-8-sig")
         pipeline = GeneralPipeline(mixed, work / "mixed", roles={"Han": "cn"},
@@ -78,7 +78,7 @@ def main():
         assert label["text"] == "Label"
         run, = [e["text"] for e in actual if e["effect"].startswith("hw-text:")]
         assert r"\1c&HFFFFFF&" in run and r"\blur3" in run
-        assert run.endswith(r"{\3c&HFAD68F&}A{\3c&HF6C4A9&}B")
+        assert run.endswith(r"{\3c&HFAD68F&}1{\3c&HF6C4A9&}2")
     print("PASS: gradient, overlaps, compact modes, reference, partial preview, short holds, off and validation")
 
 
