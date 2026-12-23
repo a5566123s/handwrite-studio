@@ -1,3 +1,5 @@
+![逐笔手写字幕 · Handwrite Studio，永字五笔书写与 ASS 时间轴](docs/social-preview.gif)
+
 # 逐笔手写字幕 · Handwrite Studio
 
 [English](README.en.md) · [使用指南](docs/guide.md) · [回归与性能](docs/validation.md) · [资源许可](THIRD_PARTY_NOTICES.md)

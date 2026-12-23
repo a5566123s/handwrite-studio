@@ -1,3 +1,5 @@
+![Handwrite Studio — the five strokes of 永 synchronized with an ASS subtitle timeline](docs/social-preview.gif)
+
 # Handwrite Studio · 逐笔手写字幕
 
 [中文](README.md) · [License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
