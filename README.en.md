@@ -10,7 +10,19 @@
 
 The full-video timeline supports typed start and end times, setting endpoints at the playhead and Shift-clicking a second lyric to preview several lines. All 52 Latin letters use 90 authored strokes.
 
-## Windows quick start
+## Windows x64 portable edition
+
+**[Download the portable ZIP (202 MiB)](https://github.com/a5566123s/handwrite-studio/releases/download/v0.1.0-beta/Handwrite-Studio-v0.1.0-beta-Windows-x64-Portable.zip)** · [SHA-256](https://github.com/a5566123s/handwrite-studio/releases/download/v0.1.0-beta/Handwrite-Studio-v0.1.0-beta-Windows-x64-Portable.zip.sha256)
+
+1. Extract the entire archive to a writable folder and run **启动逐笔手写字幕.exe**. Python, Node.js, fonts and glyphs are included. No separate data packs are needed.
+2. On first launch, Studio downloads FFmpeg 9.0.2 from GitHub (about 95 MiB), verifies it and opens your browser. Bundled glyphs, previews and video encoding then work offline. Fetching missing glyphs still requires internet access.
+3. Import `app/examples/bilingual/input.ass`. Assign Han to Chinese and Nihon to Japanese, leaving Sign static. Use `示例/空白底片.mp4` as the preview background.
+
+If the download fails, place the [original FFmpeg ZIP](https://github.com/GyanD/codexffmpeg/releases/download/9.0.2/ffmpeg-9.0.2-full_build-shared.zip) in `UserData` beside the launcher without extracting it. Click **重试** to retry. Exit the launcher and back up `UserData` before upgrading. Keep the original media and subtitle files.
+
+Recommended on Windows 10/11 x64 with .NET Framework 4.8 and a browser. The launcher is unsigned. Closing the browser tab leaves the service running. Exit via the launcher.
+
+## Install from source on Windows
 
 Tested with 64-bit Python 3.12, Node.js 24 and FFmpeg 9. Put `node`, `ffmpeg` and `ffprobe` on PATH. The FFmpeg build needs the `ass` filter, libx264 and `-enc_time_base demux` support.
 
@@ -34,7 +46,7 @@ $python = '.\.venv\Scripts\python.exe'
 & $python -X utf8 scripts\test.py
 ```
 
-Use `roles` to map input styles to `cn`, `jp` or `static`. Select `mincho`, `gothic`, `animcjk` or `noto` in `glyphSources.default`. The CLI fetches missing GlyphWiki components only with `--fetch`. In the web app, **抓取并自动归并** sends the requested glyph IDs to GlyphWiki. Repair ambiguous assignments in **KAGE 字库**. Projects are stored under `studio/.studio/projects`.
+Use `roles` to map input styles to `cn`, `jp` or `static`. Select `mincho`, `gothic`, `animcjk` or `noto` in `glyphSources.default`. The CLI fetches missing GlyphWiki components only with `--fetch`. In the web app, **抓取并自动归并** sends the requested glyph IDs to GlyphWiki. Repair ambiguous assignments in **KAGE 字库**. Source installations store projects under `studio/.studio/projects`.
 
 Turn off **金色笔锋** in the effects panel or pass `--no-gold` to keep the writing animation without the gold highlight. English letters A–Z and a–z use Noto Sans CJK JP Regular outlines with hand-authored paths and stroke masks on both Chinese and Japanese tracks.
 

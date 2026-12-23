@@ -10,7 +10,19 @@
 
 上图来自[双语示例](examples/bilingual/input.ass)，为便于查看，裁取并拼合了上下两行。Studio 在本机运行，支持浏览器编辑和命令行批处理。导出的 `.ass` 可以继续在 Aegisub 里编辑，也可压入视频。
 
-## 快速开始
+## Windows x64 便携版
+
+**[下载便携版 ZIP（202 MiB）](https://github.com/a5566123s/handwrite-studio/releases/download/v0.1.0-beta/Handwrite-Studio-v0.1.0-beta-Windows-x64-Portable.zip)** · [SHA-256](https://github.com/a5566123s/handwrite-studio/releases/download/v0.1.0-beta/Handwrite-Studio-v0.1.0-beta-Windows-x64-Portable.zip.sha256)
+
+1. 完整解压到可写目录，双击 **启动逐笔手写字幕.exe**。包内已含 Python、Node.js、字体和字形数据，无需另下三个资源包。
+2. 首次启动从 GitHub 下载 FFmpeg 9.0.2（约 95 MiB），校验后自动打开浏览器。以后使用内置字形、预览和压制可离线操作，抓取缺字仍需联网。
+3. 导入 `app/examples/bilingual/input.ass`，将 Han 设为中文、Nihon 设为日文、Sign 保持静态。预览可用 `示例/空白底片.mp4`。
+
+下载失败时，把[上游 FFmpeg ZIP](https://github.com/GyanD/codexffmpeg/releases/download/9.0.2/ffmpeg-9.0.2-full_build-shared.zip) 原样放在启动器旁的 `UserData` 目录，点击 **重试**。升级前请退出启动器并备份整个 `UserData`，保留原视频和字幕。
+
+建议使用 Windows 10/11 x64、.NET Framework 4.8 和本机浏览器。启动器未签名。关闭网页后服务仍在运行，请通过启动器退出。
+
+## 从源码安装
 
 测试平台为 Windows x64、Python 3.12、Node.js 24 和 FFmpeg 9。请先安装 [Python](https://www.python.org/downloads/windows/)、[Node.js](https://nodejs.org/) 和 [FFmpeg](https://ffmpeg.org/download.html)，确保 `node`、`ffmpeg` 和 `ffprobe` 可从终端调用。FFmpeg 需要 `ass` 滤镜、libx264 和 `-enc_time_base demux`。
 
@@ -64,7 +76,7 @@
 
 ## 本地文件与联网
 
-工程副本、手修和输出写入 `studio/.studio/projects/`。服务只监听 `127.0.0.1`。安装会下载依赖，在线补字会向 GlyphWiki 请求缺少的字形 ID 和组件 ID。CLI 仅在传入 `--fetch` 时联网补字。分享项目或排错日志前请检查字幕、视频路径和作者信息。
+源码版的工程副本、手修和输出写入 `studio/.studio/projects/`。服务只监听 `127.0.0.1`。安装会下载依赖，在线补字会向 GlyphWiki 请求缺少的字形 ID 和组件 ID。CLI 仅在传入 `--fetch` 时联网补字。分享项目或排错日志前请检查字幕、视频路径和作者信息。
 
 ## 开发与许可
 
